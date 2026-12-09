@@ -10,6 +10,10 @@ export interface Client {
   created_at: string
 }
 
+type ClientInput = Pick<Client, 'name' | 'email' | 'phone' | 'status'>
+type ClientUpdates = Partial<Omit<Client, 'id' | 'created_at'>>
+const clientColumns = 'id, name, email, phone, status, created_at'
+
 export function useClients() {
   const [clients, setClients] = useState<Client[]>([])
   const [loading, setLoading] = useState(true)
@@ -19,7 +23,7 @@ export function useClients() {
     setLoading(true)
     const { data, error: fetchError } = await supabase
       .from('clients')
-      .select('id, name, email, phone, status, created_at')
+      .select(clientColumns)
       .order('created_at', { ascending: false })
 
     if (fetchError) {
@@ -31,25 +35,57 @@ export function useClients() {
     setLoading(false)
   }, [])
 
-  const addClient = async (newClient: Pick<Client, 'name' | 'email' | 'phone' | 'status'>) => {
+  const addClient = async (newClient: ClientInput) => {
     const { data: { user }, error: authError } = await supabase.auth.getUser()
-    if (authError) return { data: null, error: authError.message }
-    if (!user) return { data: null, error: 'يجب تسجيل الدخول أولاً' }
+    if (authError) return { data: null, error: authError }
+    if (!user) return { data: null, error: new Error('يجب تسجيل الدخول أولاً') }
 
     const { data, error: insertError } = await supabase
       .from('clients')
       .insert({ ...newClient, user_id: user.id })
-      .select('id, name, email, phone, status, created_at')
+      .select(clientColumns)
       .single()
 
-    if (insertError) return { data: null, error: insertError.message }
+    if (insertError) {
+      setError(insertError.message)
+      return { data: null, error: insertError }
+    }
     setClients((previous) => [data, ...previous])
+    setError(null)
     return { data, error: null }
+  }
+
+  const updateClient = async (id: string, updates: ClientUpdates) => {
+    const { data, error: updateError } = await supabase
+      .from('clients')
+      .update(updates)
+      .eq('id', id)
+      .select(clientColumns)
+      .single()
+
+    if (updateError) {
+      setError(updateError.message)
+      return { data: null, error: updateError }
+    }
+    setClients((previous) => previous.map((client) => client.id === id ? data : client))
+    setError(null)
+    return { data, error: null }
+  }
+
+  const deleteClient = async (id: string) => {
+    const { error: deleteError } = await supabase.from('clients').delete().eq('id', id)
+    if (deleteError) {
+      setError(deleteError.message)
+      return { error: deleteError }
+    }
+    setClients((previous) => previous.filter((client) => client.id !== id))
+    setError(null)
+    return { error: null }
   }
 
   useEffect(() => {
     void fetchClients()
   }, [fetchClients])
 
-  return { clients, loading, error, addClient, refetch: fetchClients }
+  return { clients, loading, error, addClient, updateClient, deleteClient, refetch: fetchClients }
 }
