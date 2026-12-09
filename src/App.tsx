@@ -3,6 +3,7 @@ import type { Session } from '@supabase/supabase-js'
 import { AuthForm } from './components/AuthForm'
 import { ClientsSection } from './components/ClientsSection'
 import { FinanceSection } from './components/FinanceSection'
+import { InvoicesSection } from './components/InvoicesSection'
 import { TasksSection } from './components/TasksSection'
 import { isSupabaseConfigured, supabase } from './lib/supabase'
 
@@ -44,6 +45,7 @@ function App() {
           <a className="nav-item" href="#tasks"><span>☑</span> المهام</a>
           <a className="nav-item" href="#clients"><span>♧</span> العملاء</a>
           <a className="nav-item" href="#finance"><span>↗</span> المالية</a>
+          <a className="nav-item" href="#invoices"><span>▤</span> الفواتير</a>
         </nav>
         <div className="sidebar-bottom">
           <div className="help-card"><span className="help-icon">✳</span><strong>Make it yours</strong><p>Your business command center starts here.</p><a href="#setup">Explore your workspace <span>→</span></a></div>
@@ -57,6 +59,7 @@ function App() {
           <section className="welcome-row"><div><p className="eyebrow">AZIZ BUSINESS OS</p><h1>Your business, <span>in focus.</span></h1><p className="welcome-subtitle">A little clarity goes a long way. Here's your space to make things happen.</p></div></section>
           <section className="stats-grid" aria-label="Workspace summary">{stats.map((stat) => <article className="stat-card" key={stat.label}><div className={`stat-icon ${stat.tone}`}>{stat.icon}</div><p>{stat.label}</p><strong>{stat.value}</strong><small>{stat.note}</small></article>)}</section>
           <FinanceSection />
+          <InvoicesSection />
           <div className="business-grid"><ClientsSection /><TasksSection /></div>
           <footer className="footer-note"><span>✳</span> A calmer way to build something great.</footer>
         </div>
